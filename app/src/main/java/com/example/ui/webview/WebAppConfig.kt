@@ -9,8 +9,8 @@ sealed interface UrlDecision {
 }
 
 object WebAppConfig {
-    const val HOME_URL = "https://gleaming-daifuku-53b054.netlify.app/"
-    private const val PRIMARY_HOST = "gleaming-daifuku-53b054.netlify.app"
+    const val HOME_URL = "https://unique-cendol-ad3288.netlify.app/"
+    private const val PRIMARY_HOST = "unique-cendol-ad3288.netlify.app"
 
     private val ALLOWED_EXTERNAL_SCHEMES = setOf(
         "tel",
