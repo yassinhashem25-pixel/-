@@ -23,6 +23,7 @@ jobs:
       - name: Build
         run: |
           cp .env.example .env
+          mkdir -p app/src/main/assets && cp index.html app/src/main/assets/
           cp ~/.android/debug.keystore debug.keystore
           bash ./gradlew assembleDebug
           $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/*.apk
