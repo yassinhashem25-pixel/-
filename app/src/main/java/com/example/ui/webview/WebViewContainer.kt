@@ -192,6 +192,13 @@ fun WebViewContainer(
             }
 
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+    val u = request.url
+    if (u.host == "unique-cendol-ad3288.netlify.app" && (u.path == "/" || u.path == "/index.html")) {
+        return android.webkit.WebResourceResponse("text/html", "UTF-8", view.context.assets.open("index.html"))
+    }
+    return null
+                }
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?,
