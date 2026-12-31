@@ -191,14 +191,43 @@ fun WebViewContainer(
                 setAcceptThirdPartyCookies(webViewInstance, true)
             }
 
+            addJavascriptInterface(object {
+                private var reg: com.google.firebase.firestore.ListenerRegistration? = null
+                private fun doc(): com.google.firebase.firestore.DocumentReference? {
+                    val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: return null
+                    return com.google.firebase.firestore.FirebaseFirestore
+                        .getInstance(webViewInstance.context.getString(com.example.R.string.firestore_database_id))
+                        .collection("users").document(uid).collection("qc").document("data")
+                }
+
+                @android.webkit.JavascriptInterface
+                fun start() {
+                    reg?.remove()
+                    reg = doc()?.addSnapshotListener { snap, error ->
+                        if (error != null) {
+                            android.widget.Toast.makeText(webViewInstance.context, "المزامنة: ${error.code}", android.widget.Toast.LENGTH_LONG).show()
+                        } else if (snap != null && (snap.exists() || !snap.metadata.isFromCache)) {
+                            val json = org.json.JSONObject.quote(snap.getString("json") ?: "")
+                            webViewInstance.evaluateJavascript("window.cloudIn($json)", null)
+                        }
+                    }
+                }
+
+                @android.webkit.JavascriptInterface
+                fun push(json: String) {
+                    doc()?.set(mapOf("json" to json))
+                }
+            }, "Cloud")
+
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
-    val u = request.url
-    if (u.host == "unique-cendol-ad3288.netlify.app" && (u.path == "/" || u.path == "/index.html")) {
-        return android.webkit.WebResourceResponse("text/html", "UTF-8", view.context.assets.open("index.html"))
-    }
-    return null
+                    val u = request.url
+                    if (u.host == "unique-cendol-ad3288.netlify.app" && (u.path == "/" || u.path == "/index.html")) {
+                        return android.webkit.WebResourceResponse("text/html", "UTF-8", view.context.assets.open("index.html"))
+                    }
+                    return null
                 }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?,
