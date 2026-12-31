@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and last session metadata for the Ezz Steel app.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the account sheet (1-80 characters)."
+        },
+        "lastVisitedUrl": {
+          "type": "string",
+          "description": "Optional last visited HTTPS URL within the Ezz Steel portal (max 500 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "ShiftNote": {
+      "title": "ShiftNote",
+      "description": "User-authored rolling-mill shift observation or bookmarked page synced in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the note owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title for the shift note or bookmark (1-100 characters)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional detailed observation text (max 500 characters)."
+        },
+        "pageUrl": {
+          "type": "string",
+          "description": "Optional HTTPS URL of the Ezz Steel page associated with the note (max 500 characters)."
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether the shift observation has been resolved or checked off."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": ["userId", "title", "resolved", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile document isolated to the authenticated owner."
+    },
+    "/users/{userId}/shift_notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/ShiftNote"
+      },
+      "description": "Private per-user shift notes and saved portal bookmarks."
+    }
+  }
+}
