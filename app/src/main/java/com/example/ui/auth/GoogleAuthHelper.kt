@@ -181,7 +181,7 @@ fun onGoogleSignInClicked(
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            onAuthError(e.toString())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
