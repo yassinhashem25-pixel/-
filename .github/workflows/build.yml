@@ -23,8 +23,9 @@ jobs:
       - name: Build
         run: |
           cp .env.example .env
-          sed -i '/signingConfigs.getByName("debugConfig")/d' app/build.gradle.kts
+          cp ~/.android/debug.keystore debug.keystore
           bash ./gradlew assembleDebug
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ezz-apk
